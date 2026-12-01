@@ -30,10 +30,9 @@ class TriangleClassifierAppTest {
     @ParameterizedTest
     @CsvSource({
         "+3, 4, 5",
-        "007, 4, 5",
-        "٣, ٤, ٥"
+        "007, 4, 5"
     })
-    void acceptsSignLeadingZerosAndNonAsciiDigits(String sideA, String sideB, String sideC) {
+    void acceptsSignAndLeadingZeros(String sideA, String sideB, String sideC) {
         RunResult result = run(sideA, sideB, sideC);
 
         assertEquals(0, result.exitCode());
@@ -62,6 +61,8 @@ class TriangleClassifierAppTest {
         "NaN",
         "''",
         "' 3'",
+        "٣",
+        "３",
         "2147483648"
     })
     void rejectsArgumentThatIsNotAWholeNumber(String argument) {

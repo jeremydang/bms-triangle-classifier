@@ -3,12 +3,14 @@ package io.github.jeremydang.triangle.cli;
 import io.github.jeremydang.triangle.InvalidTriangleException;
 import io.github.jeremydang.triangle.Triangle;
 import java.io.PrintStream;
+import java.util.regex.Pattern;
 
 public final class TriangleClassifierApp {
 
     private static final int EXIT_SUCCESS = 0;
     private static final int EXIT_INVALID_SIDE_LENGTHS = 1;
     private static final int EXIT_USAGE_ERROR = 2;
+    private static final Pattern ASCII_WHOLE_NUMBER = Pattern.compile("[+-]?[0-9]+");
 
     public static void main(String[] args) {
         System.exit(run(args, System.out, System.err));
@@ -30,11 +32,18 @@ public final class TriangleClassifierApp {
     }
 
     private static int parseSide(String argument) {
+        if (!ASCII_WHOLE_NUMBER.matcher(argument).matches()) {
+            throw invalidSideLength(argument);
+        }
         try {
             return Integer.parseInt(argument);
         } catch (NumberFormatException exception) {
-            throw new NumberFormatException("Invalid side length \"" + argument
-                    + "\": expected a whole number from 1 to " + Integer.MAX_VALUE + ".");
+            throw invalidSideLength(argument);
         }
+    }
+
+    private static NumberFormatException invalidSideLength(String argument) {
+        return new NumberFormatException("Invalid side length \"" + argument
+                + "\": expected a whole number from 1 to " + Integer.MAX_VALUE + ".");
     }
 }
