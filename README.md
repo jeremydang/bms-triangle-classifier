@@ -37,7 +37,7 @@ Side lengths 1, 2, 3 do not form a triangle.
 
 - Side lengths are whole numbers from 1 to 2,147,483,647. The requirements do not ask for decimal values, so integers are chosen for simplicity.
   - If decimal support is required, the choice is between `BigDecimal` and `double`. With `double`, `0.1 + 0.2` is greater than `0.3`, so the flat triangle `0.1 0.2 0.3` passes as a real triangle. Hence, `BigDecimal` should be favored for accuracy, as the cost is small.
-- The application accepts only the ASCII digits `0`–`9`, with an optional leading `+` or `-` sign. Leading zeros are allowed, so `+3` and `007` are valid. Digits from other scripts, such as `٣`, are rejected.
+- The application accepts only the ASCII digits `0`–`9`, with an optional leading `+` or `-` sign and optional leading zeros. So `+3` and `007` are valid. Digits from other scripts, such as `٣`, are rejected.
 - A flat triangle, where the two shorter sides add up to the longest side (for example `1 2 3`), has no area. The application rejects it.
 - "Isosceles" means exactly two equal sides. An equilateral triangle prints "Equilateral" only.
 - The input comes from command-line arguments.
