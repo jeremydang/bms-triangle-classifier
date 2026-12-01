@@ -43,7 +43,8 @@ class TriangleClassifierAppTest {
     @ParameterizedTest
     @CsvSource({
         "1, 2, 3, 'Side lengths 1, 2, 3 do not form a triangle.'",
-        "0, 3, 3, 'Side lengths must be positive: 0, 3, 3.'"
+        "0, 3, 3, 'Side lengths must be positive: 0, 3, 3.'",
+        "-1, 2, 2, 'Side lengths must be positive: -1, 2, 2.'"
     })
     void rejectsInvalidSideLengths(String sideA, String sideB, String sideC, String expectedMessage) {
         RunResult result = run(sideA, sideB, sideC);
