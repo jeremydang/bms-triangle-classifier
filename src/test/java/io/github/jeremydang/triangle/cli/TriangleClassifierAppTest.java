@@ -4,7 +4,9 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.file.Path;
 import java.util.Collections;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -80,6 +82,32 @@ class TriangleClassifierAppTest {
         assertEquals("", result.standardOutput());
         assertEquals("Usage: java -jar triangle-classifier.jar <side1> <side2> <side3>" + System.lineSeparator(),
                 result.standardError());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "3, 4, 5, 0, Scalene, ''",
+        "1, 2, 3, 1, '', 'Side lengths 1, 2, 3 do not form a triangle.'"
+    })
+    void mainPrintsToStandardStreamsAndExitsWithCode(
+            String sideA, String sideB, String sideC,
+            int expectedExitCode, String expectedOutputLine, String expectedErrorLine)
+            throws IOException, InterruptedException {
+        Process process = new ProcessBuilder(
+                Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                "-cp", System.getProperty("java.class.path"),
+                TriangleClassifierApp.class.getName(), sideA, sideB, sideC)
+                .start();
+        String standardOutput = new String(process.getInputStream().readAllBytes(), UTF_8);
+        String standardError = new String(process.getErrorStream().readAllBytes(), UTF_8);
+
+        assertEquals(expectedExitCode, process.waitFor());
+        assertEquals(lineOrNothing(expectedOutputLine), standardOutput);
+        assertEquals(lineOrNothing(expectedErrorLine), standardError);
+    }
+
+    private static String lineOrNothing(String line) {
+        return line.isEmpty() ? "" : line + System.lineSeparator();
     }
 
     private static RunResult run(String... arguments) {
