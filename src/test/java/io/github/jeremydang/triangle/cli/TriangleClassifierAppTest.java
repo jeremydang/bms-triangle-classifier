@@ -2,8 +2,6 @@ package io.github.jeremydang.triangle.cli;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -43,15 +41,15 @@ class TriangleClassifierAppTest {
 
     @ParameterizedTest
     @CsvSource({
-        "1, 2, 3",
-        "0, 3, 3"
+        "1, 2, 3, 'Side lengths 1, 2, 3 do not form a triangle.'",
+        "0, 3, 3, 'Side lengths must be positive: 0, 3, 3.'"
     })
-    void rejectsInvalidSideLengths(String sideA, String sideB, String sideC) {
+    void rejectsInvalidSideLengths(String sideA, String sideB, String sideC, String expectedMessage) {
         RunResult result = run(sideA, sideB, sideC);
 
         assertEquals(1, result.exitCode());
         assertEquals("", result.standardOutput());
-        assertFalse(result.standardError().isEmpty());
+        assertEquals(expectedMessage + System.lineSeparator(), result.standardError());
     }
 
     @ParameterizedTest
@@ -69,8 +67,8 @@ class TriangleClassifierAppTest {
 
         assertEquals(1, result.exitCode());
         assertEquals("", result.standardOutput());
-        assertFalse(result.standardError().isEmpty());
-        assertTrue(result.standardError().contains(argument), result.standardError());
+        assertEquals("Invalid side length \"" + argument + "\": expected a whole number from 1 to 2147483647."
+                + System.lineSeparator(), result.standardError());
     }
 
     @ParameterizedTest
@@ -80,7 +78,8 @@ class TriangleClassifierAppTest {
 
         assertEquals(2, result.exitCode());
         assertEquals("", result.standardOutput());
-        assertTrue(result.standardError().contains("Usage"), result.standardError());
+        assertEquals("Usage: java -jar triangle-classifier.jar <side1> <side2> <side3>" + System.lineSeparator(),
+                result.standardError());
     }
 
     private static RunResult run(String... arguments) {
