@@ -34,7 +34,7 @@ public final class TriangleClassifierApp {
             return Integer.parseInt(argument);
         } catch (NumberFormatException exception) {
             throw new NumberFormatException("Invalid side length \"" + argument
-                    + "\": expected a whole number up to " + Integer.MAX_VALUE + ".");
+                    + "\": expected a whole number from 1 to " + Integer.MAX_VALUE + ".");
         }
     }
 }
